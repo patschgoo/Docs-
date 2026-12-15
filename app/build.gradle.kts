@@ -17,6 +17,8 @@ android {
         versionCode = (System.getenv("DOCSPLUS_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("DOCSPLUS_VERSION_NAME") ?: "1.0.0"
         buildConfigField("String", "UPDATE_REPO", "\"patschgoo/Docs-\"")
+        // Real phones are 64-bit ARM; leaving out 32-bit ARM and x86 (emulators) saves ~140 MB.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     signingConfigs {
@@ -40,7 +42,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (releaseStore != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
@@ -64,6 +68,8 @@ android {
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // Compress native libraries in the APK (they get unpacked on install).
+        jniLibs.useLegacyPackaging = true
     }
 }
 
