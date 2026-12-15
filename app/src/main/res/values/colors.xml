@@ -1,4 +1,11 @@
 <resources>
     <color name="splash_bg">#FEF7FF</color>
     <color name="ic_bg">#6750A4</color>
+    <color name="w_surface">#FEF7FF</color>
+    <color name="w_primary">#6750A4</color>
+    <color name="w_on_primary">#FFFFFF</color>
+    <color name="w_container">#EADDFF</color>
+    <color name="w_on_container">#21005D</color>
+    <color name="w_text">#1D1B20</color>
+    <color name="w_muted">#615B6B</color>
 </resources>

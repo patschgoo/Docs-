@@ -9,5 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
+    android:previewLayout="@layout/preview_scan"
+    android:previewImage="@drawable/preview_scan_img"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:description="@string/widget_scan_desc" />
