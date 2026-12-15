@@ -1,6 +1,5 @@
 <resources>
     <color name="splash_bg">#FEF7FF</color>
-    <color name="ic_bg">#6750A4</color>
     <color name="w_surface">#FEF7FF</color>
     <color name="w_primary">#6750A4</color>
     <color name="w_on_primary">#FFFFFF</color>
