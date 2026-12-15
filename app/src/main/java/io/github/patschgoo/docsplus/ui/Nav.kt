@@ -28,12 +28,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.patschgoo.docsplus.MainActivity
 import io.github.patschgoo.docsplus.data.Repository
+import io.github.patschgoo.docsplus.widget.ShortcutRequest
 
 enum class Tab(val label: String) { LIBRARY("Library"), FOLDERS("Folders"), BIN("Bin"), SETTINGS("Settings") }
 
 object Routes {
     const val MAIN = "main"
-    fun camera(docId: String? = null) = if (docId == null) "camera" else "camera?doc=$docId"
+    fun camera(docId: String? = null, start: String? = null) =
+        "camera" + listOfNotNull(docId?.let { "doc=$it" }, start?.let { "start=$it" }).joinToString("&").let { if (it.isEmpty()) "" else "?$it" }
     fun review(docId: String, page: Int = 0) = "review/$docId?page=$page"
     fun crop(docId: String, pageId: String) = "crop/$docId/$pageId"
     fun pages(docId: String) = "pages/$docId"
@@ -44,17 +46,26 @@ object Routes {
 }
 
 @Composable
-fun AppNav(activity: MainActivity, incoming: MutableState<Uri?>) {
+fun AppNav(activity: MainActivity, incoming: MutableState<Uri?>, shortcut: MutableState<ShortcutRequest?>) {
     val nav = rememberNavController()
     val uri by incoming
     LaunchedEffect(uri) { if (uri != null) nav.navigate(Routes.OPEN) { launchSingleTop = true } }
+    val req by shortcut
+    LaunchedEffect(req) {
+        val r = req ?: return@LaunchedEffect
+        shortcut.value = null
+        handleShortcut(activity, nav, r)
+    }
 
     NavHost(nav, startDestination = Routes.MAIN) {
         composable(Routes.MAIN) { MainTabs(nav) }
         composable(
-            "camera?doc={doc}",
-            arguments = listOf(navArgument("doc") { type = NavType.StringType; nullable = true; defaultValue = null })
-        ) { CameraScreen(nav, it.arguments?.getString("doc")) }
+            "camera?doc={doc}&start={start}",
+            arguments = listOf(
+                navArgument("doc") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("start") { type = NavType.StringType; nullable = true; defaultValue = null },
+            )
+        ) { CameraScreen(nav, it.arguments?.getString("doc"), it.arguments?.getString("start")) }
         composable(
             "review/{doc}?page={page}",
             arguments = listOf(navArgument("page") { type = NavType.IntType; defaultValue = 0 })

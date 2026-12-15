@@ -1,5 +1,8 @@
 package io.github.patschgoo.docsplus.ui
 
+import io.github.patschgoo.docsplus.ocr.Ocr
+import io.github.patschgoo.docsplus.export.Exporter
+import android.widget.Toast
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -107,7 +110,9 @@ enum class ScanMode(val label: String) { DOCUMENT("Document"), BOOK("Book"), ID(
 val ScanPurple = Color(0xFFA98BFF)
 
 @Composable
-fun CameraScreen(nav: NavHostController, existingDocId: String?) {
+fun CameraScreen(nav: NavHostController, existingDocId: String?, start: String? = null) {
+    /** Opened from "Scan to text": one photo, then its text is copied and shown. */
+    val textMode = start == "text"
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -165,6 +170,19 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
         }
     }
 
+    /** Recognizes the text of the new scan, copies it and opens the Text view. */
+    suspend fun copyTextAndShow(id: String) {
+        busy = true
+        Ocr.ensureAll(id)
+        val text = Repository.doc(id)?.pages?.mapNotNull { it.text?.takeIf { t -> t.isNotBlank() } }?.joinToString("\n\n").orEmpty()
+        withContext(Dispatchers.Main) {
+            if (text.isNotEmpty()) Exporter.copyText(ctx, text)
+            Toast.makeText(ctx, if (text.isNotEmpty()) "Text copied" else "No text found", Toast.LENGTH_SHORT).show()
+            busy = false
+            nav.navigate(Routes.text(id)) { popUpTo(Routes.MAIN) }
+        }
+    }
+
     fun shoot() {
         if (busy) return
         busy = true
@@ -182,6 +200,7 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
                     addPhoto(bmp, hint)
                     busy = false
                     steady = 0f
+                    if (textMode) docId?.let { id -> copyTextAndShow(id) }
                 }
             }
 
@@ -195,7 +214,12 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
         AppScope.launch {
             uris.forEach { u -> loadBitmap(ctx, u)?.let { addPhoto(it, null) } }
             busy = false
+            // Opened from the Import button of a widget: go straight to the result.
+            if (start == "import") docId?.let { id -> withContext(Dispatchers.Main) { nav.navigate(Routes.review(id)) { popUpTo(Routes.MAIN) } } }
         }
+    }
+    LaunchedEffect(Unit) {
+        if (start == "import") pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     // Auto-capture: the same page held still for 1.2 seconds takes the photo.
@@ -295,7 +319,10 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
 
         // Status pill.
         val status = when {
+            busy && textMode -> "Reading the text…"
             busy -> "Capturing…"
+            textMode && quad == null -> "Scan to text: point at a page"
+            textMode -> "Scan to text: the text is copied after the photo"
             !granted -> null
             quad == null -> "Looking for a page…"
             auto && steady > 0f -> "Hold steady, capturing…"
