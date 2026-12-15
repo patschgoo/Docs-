@@ -21,7 +21,7 @@ enum class ExportFormat(val label: String, val ext: String, val mime: String) {
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val autoCapture: Boolean = true,
-    val defaultPreset: Preset = Preset.AUTO,
+    val defaultPreset: Preset = Preset.ORIGINAL,
     val defaultPaper: PaperSize = PaperSize.FIT,
     val libraryView: LibraryView = LibraryView.GRID,
     val pagesView: PagesView = PagesView.GRID,
@@ -53,7 +53,7 @@ object Settings {
     private fun read() = AppSettings(
         theme = enumOf("theme", ThemeMode.SYSTEM),
         autoCapture = prefs.getBoolean("autoCapture", true),
-        defaultPreset = enumOf("preset", Preset.AUTO),
+        defaultPreset = enumOf("defaultPreset", Preset.ORIGINAL),
         defaultPaper = enumOf("paper", PaperSize.FIT),
         libraryView = enumOf("libView", LibraryView.GRID),
         pagesView = enumOf("pagesView", PagesView.GRID),
@@ -73,7 +73,7 @@ object Settings {
         prefs.edit()
             .putString("theme", s.theme.name)
             .putBoolean("autoCapture", s.autoCapture)
-            .putString("preset", s.defaultPreset.name)
+            .putString("defaultPreset", s.defaultPreset.name)
             .putString("paper", s.defaultPaper.name)
             .putString("libView", s.libraryView.name)
             .putString("pagesView", s.pagesView.name)

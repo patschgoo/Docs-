@@ -16,6 +16,8 @@ import org.opencv.android.Utils
 import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
+import org.opencv.core.MatOfFloat
+import org.opencv.core.MatOfInt
 import org.opencv.core.Scalar
 import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
@@ -65,27 +67,13 @@ object Pipeline {
         if (e.removeFingers) removeFingers(m)
 
         if (e.removeShadows || e.magicClean) {
-            val chans = ArrayList<Mat>()
-            Core.split(m, chans)
-            val k = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(9.0, 9.0))
-            val big = max(m.cols(), m.rows())
-            val blurK = (big / 40).let { if (it % 2 == 0) it + 1 else it }.coerceIn(15, 101)
-            for (c in chans) {
-                val bg = Mat()
-                Imgproc.dilate(c, bg, k)
-                Imgproc.medianBlur(bg, bg, min(blurK, 255).let { if (it > 5 && c.depth() == CvType.CV_8U) it else 5 })
-                // page = channel / background * 255: evens out shadows and uneven light.
-                Core.divide(c, bg, c, 255.0)
-                bg.release()
-            }
-            Core.merge(chans, m)
-            chans.forEach { it.release() }
-            k.release()
+            val r = flattenLight(m)
+            m.release(); m = r
         }
 
         if (e.magicClean) {
-            // Push near-white paper to white and deepen the ink.
-            m.convertTo(m, -1, 255.0 / (232.0 - 24.0), -24.0 * 255.0 / (232.0 - 24.0))
+            val r = whitenPaper(m)
+            m.release(); m = r
         }
 
         if (e.smoothWrinkles) {
@@ -96,7 +84,7 @@ object Pipeline {
 
         when (e.preset) {
             Preset.ORIGINAL -> Unit
-            Preset.AUTO -> m.convertTo(m, -1, 1.08, -6.0)
+            Preset.AUTO -> Unit // Auto is the clean-up switches (shadows + magic clean) on their own.
             Preset.GRAY -> {
                 val g = Mat()
                 Imgproc.cvtColor(m, g, Imgproc.COLOR_RGB2GRAY)
@@ -137,6 +125,92 @@ object Pipeline {
             blur.release()
         }
         return m
+    }
+
+    /**
+     * Evens out uneven light and shadows. The light is estimated once, on brightness only and at low
+     * resolution, and every colour channel gets the same gain: colours keep their balance (no fringes)
+     * and the gain is capped so dark areas don't turn into noise.
+     */
+    private fun flattenLight(src: Mat): Mat {
+        val gray = Mat()
+        Imgproc.cvtColor(src, gray, Imgproc.COLOR_RGB2GRAY)
+        val big = max(src.cols(), src.rows())
+        val f = (400.0 / big).coerceAtMost(1.0)
+        val small = Mat()
+        Imgproc.resize(gray, small, Size(), f, f, Imgproc.INTER_AREA)
+        gray.release()
+        // Background = paper: a max filter removes the ink, a blur removes what is left of it.
+        val k = (max(small.cols(), small.rows()) / 25).let { if (it % 2 == 0) it + 1 else it }.coerceAtLeast(5)
+        Imgproc.dilate(small, small, Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(k.toDouble(), k.toDouble())))
+        Imgproc.medianBlur(small, small, (k * 2 + 1).coerceAtMost(255))
+        Imgproc.GaussianBlur(small, small, Size(0.0, 0.0), k.toDouble())
+        val paper = percentile(small, 0.95).coerceAtLeast(1.0)
+        val bg = Mat()
+        small.convertTo(bg, CvType.CV_32F)
+        small.release()
+        // gain = paper level / local light, at most 2x brighter and never darker than 0.85x.
+        Core.max(bg, Scalar(paper / 2.0), bg)
+        val gainSmall = Mat()
+        Core.divide(paper, bg, gainSmall)
+        bg.release()
+        Core.min(gainSmall, Scalar(2.0), gainSmall)
+        Core.max(gainSmall, Scalar(0.85), gainSmall)
+        val gain = Mat()
+        Imgproc.resize(gainSmall, gain, src.size(), 0.0, 0.0, Imgproc.INTER_LINEAR)
+        gainSmall.release()
+        val gain3 = Mat()
+        Core.merge(listOf(gain, gain, gain), gain3)
+        gain.release()
+        val fsrc = Mat()
+        src.convertTo(fsrc, CvType.CV_32FC3)
+        Core.multiply(fsrc, gain3, fsrc)
+        gain3.release()
+        val out = Mat()
+        fsrc.convertTo(out, CvType.CV_8UC3)
+        fsrc.release()
+        return out
+    }
+
+    /**
+     * Makes paper white and ink dark with a gentle curve picked from the image itself
+     * (no fixed clipping, so pale print and photos keep their detail).
+     */
+    private fun whitenPaper(src: Mat): Mat {
+        val gray = Mat()
+        Imgproc.cvtColor(src, gray, Imgproc.COLOR_RGB2GRAY)
+        val black = percentile(gray, 0.01).coerceAtMost(50.0)
+        val white = percentile(gray, 0.90).coerceIn(140.0, 250.0)
+        gray.release()
+        if (white - black < 40) return src.clone()
+        val lut = Mat(1, 256, CvType.CV_8UC1)
+        val bytes = ByteArray(256)
+        for (i in 0 until 256) {
+            val t = ((i - black) / (white - black)).coerceIn(0.0, 1.0)
+            // Soft shoulder near white instead of a hard clip.
+            val y = if (t < 0.8) Math.pow(t / 0.8, 1.4) * 0.95 else 0.95 + (1 - (1 - (t - 0.8) / 0.2).let { it * it }) * 0.05
+            bytes[i] = (y * 255).toInt().coerceIn(0, 255).toByte()
+        }
+        lut.put(0, 0, bytes)
+        val out = Mat()
+        Core.LUT(src, lut, out)
+        lut.release()
+        return out
+    }
+
+    /** Grey level below which the given share of pixels lies (single-channel 8-bit image). */
+    private fun percentile(gray: Mat, q: Double): Double {
+        val hist = Mat()
+        Imgproc.calcHist(listOf(gray), MatOfInt(0), Mat(), hist, MatOfInt(256), MatOfFloat(0f, 256f))
+        val total = gray.total().toDouble()
+        var acc = 0.0
+        var res = 255.0
+        for (i in 0 until 256) {
+            acc += hist.get(i, 0)[0]
+            if (acc >= total * q) { res = i.toDouble(); break }
+        }
+        hist.release()
+        return res
     }
 
     /** Paints skin-coloured blobs that touch the image border white (fingers holding the page). */

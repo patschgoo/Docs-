@@ -129,7 +129,8 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
     var flash by remember { mutableStateOf(false) }
 
     val camera = remember { mutableStateOf<Camera?>(null) }
-    val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build() }
+    val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+        .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()).build() }
     val analysisExec = remember { Executors.newSingleThreadExecutor() }
     DisposableEffect(Unit) { onDispose { analysisExec.shutdown() } }
 
@@ -141,16 +142,14 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
         layout = PageLayout(paper = if (mode == ScanMode.ID) PaperSize.A4 else settings.defaultPaper)
     ).id.also { docId = it }
 
-    fun enhanceFor(m: ScanMode) = when (m) {
-        ScanMode.BOARD, ScanMode.ID -> Enhance(preset = Preset.COLOR, magicClean = m == ScanMode.BOARD)
-        else -> Enhance(preset = settings.defaultPreset, magicClean = settings.defaultPreset != Preset.ORIGINAL, removeShadows = settings.defaultPreset != Preset.ORIGINAL)
-    }
+    // Scans start as the original photo; a clean-up preset is only used when picked (here or in Settings).
+    fun enhanceFor() = settings.defaultPreset.let { p -> Enhance(preset = p, magicClean = p != Preset.ORIGINAL, removeShadows = p != Preset.ORIGINAL) }
 
     /** Adds a photo as one page, or two for an open book. */
     suspend fun addPhoto(photo: Bitmap, hint: List<Pt>?) {
         val id = ensureDoc()
-        val corners = withContext(Dispatchers.Default) { Detector.detect(photo) } ?: hint
-        val e = enhanceFor(mode)
+        val corners = withContext(Dispatchers.Default) { pickCorners(Detector.detect(photo), hint) }
+        val e = enhanceFor()
         if (mode == ScanMode.BOOK && corners != null) {
             val (l, r) = splitBook(corners)
             Repository.addPage(id, photo, l, e)
@@ -195,19 +194,22 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
         }
     }
 
-    // Auto-capture: a steady page for about one second takes the photo.
-    var lastQuad by remember { mutableStateOf<List<Pt>?>(null) }
+    // Auto-capture: the same page held still for 1.2 seconds takes the photo.
+    var steadySince by remember { mutableStateOf(0L) }
+    var anchor by remember { mutableStateOf<List<Pt>?>(null) }
     var cooldownUntil by remember { mutableStateOf(0L) }
     LaunchedEffect(quad, auto) {
         val q = quad
-        if (!auto || q == null || busy || System.currentTimeMillis() < cooldownUntil) { steady = 0f; lastQuad = q; return@LaunchedEffect }
-        val prev = lastQuad
-        val moved = prev == null || q.zip(prev).any { (a, b) -> abs(a.x - b.x) > 0.025f || abs(a.y - b.y) > 0.025f }
-        lastQuad = q
-        steady = if (moved) 0f else (steady + 0.12f).coerceAtMost(1f)
+        val now = System.currentTimeMillis()
+        if (!auto || q == null || busy || now < cooldownUntil) { steady = 0f; anchor = null; return@LaunchedEffect }
+        val a = anchor
+        val moved = a == null || q.zip(a).any { (p, r) -> abs(p.x - r.x) > 0.03f || abs(p.y - r.y) > 0.03f }
+        if (moved) { anchor = q; steadySince = now; steady = 0f; return@LaunchedEffect }
+        steady = ((now - steadySince) / 1200f).coerceAtMost(1f)
         if (steady >= 1f) {
-            cooldownUntil = System.currentTimeMillis() + 2500
+            cooldownUntil = now + 2500
             steady = 0f
+            anchor = null
             shoot()
         }
     }
@@ -229,7 +231,7 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
                         analysis.setAnalyzer(analysisExec) { img ->
                             val (q, aspect) = analyze(img)
                             img.close()
-                            ContextCompat.getMainExecutor(c).execute { quad = q; frameAspect = aspect }
+                            ContextCompat.getMainExecutor(c).execute { quad = smoothQuad(quad, q); frameAspect = aspect }
                         }
                         provider.unbindAll()
                         camera.value = provider.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture, analysis)
@@ -373,6 +375,25 @@ private fun analyze(img: ImageProxy): Pair<List<Pt>?, Float> {
     val q = runCatching { Detector.detectGray(up) }.getOrNull()
     up.release()
     return q to aspect
+}
+
+/**
+ * Chooses the corners for a captured photo. The live outline the user saw (and held steady) wins;
+ * the full-resolution detection only refines it when both agree. Without a live outline, the
+ * full-resolution result is used on its own.
+ */
+fun pickCorners(full: List<Pt>?, hint: List<Pt>?): List<Pt>? {
+    if (hint == null) return full
+    if (full == null) return hint
+    val agree = full.zip(hint).all { (a, b) -> abs(a.x - b.x) < 0.05f && abs(a.y - b.y) < 0.05f }
+    return if (agree) full else hint
+}
+
+/** Calms the live outline: small jitter is averaged out, a real move or a lost page shows at once. */
+private fun smoothQuad(prev: List<Pt>?, next: List<Pt>?): List<Pt>? {
+    if (prev == null || next == null) return next
+    val near = next.zip(prev).all { (a, b) -> abs(a.x - b.x) < 0.04f && abs(a.y - b.y) < 0.04f }
+    return if (!near) next else next.zip(prev).map { (a, b) -> Pt(b.x + (a.x - b.x) * 0.5f, b.y + (a.y - b.y) * 0.5f) }
 }
 
 /** Splits an open book into its left and right page. */
