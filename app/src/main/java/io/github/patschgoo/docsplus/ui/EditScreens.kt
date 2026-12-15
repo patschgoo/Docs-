@@ -224,7 +224,7 @@ private fun EnhancePanel(doc: Doc, page: Page, onChange: (Enhance, Boolean) -> U
                 Preset.entries.forEach { p ->
                     PresetThumb(doc, page, p, selected = e.preset == p) {
                         val off = p == Preset.ORIGINAL
-                        onChange(e.copy(preset = p, magicClean = if (off) false else e.magicClean, removeShadows = if (off) false else e.removeShadows), false)
+                        onChange(e.copy(preset = p, magicClean = !off, removeShadows = !off), false)
                     }
                 }
             }

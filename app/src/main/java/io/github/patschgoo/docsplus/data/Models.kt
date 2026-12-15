@@ -14,9 +14,9 @@ enum class PaperSize(val label: String, val widthMm: Float, val heightMm: Float)
 
 /** How a page is cleaned up. */
 data class Enhance(
-    val preset: Preset = Preset.AUTO,
-    val magicClean: Boolean = true,
-    val removeShadows: Boolean = true,
+    val preset: Preset = Preset.ORIGINAL,
+    val magicClean: Boolean = false,
+    val removeShadows: Boolean = false,
     val smoothWrinkles: Boolean = false,
     val removeFingers: Boolean = false,
     val brightness: Int = 0,   // -50..50
@@ -30,9 +30,9 @@ data class Enhance(
 
     companion object {
         fun fromJson(o: JSONObject?) = if (o == null) Enhance() else Enhance(
-            preset = runCatching { Preset.valueOf(o.optString("preset")) }.getOrDefault(Preset.AUTO),
-            magicClean = o.optBoolean("magic", true),
-            removeShadows = o.optBoolean("shadows", true),
+            preset = runCatching { Preset.valueOf(o.optString("preset")) }.getOrDefault(Preset.ORIGINAL),
+            magicClean = o.optBoolean("magic", false),
+            removeShadows = o.optBoolean("shadows", false),
             smoothWrinkles = o.optBoolean("wrinkles", false),
             removeFingers = o.optBoolean("fingers", false),
             brightness = o.optInt("b"), contrast = o.optInt("c"), sharpness = o.optInt("s"),
