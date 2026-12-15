@@ -90,7 +90,7 @@ private enum class Sort(val label: String) { NEW("Newest first"), OLD("Oldest fi
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(nav: NavHostController, folder: String? = null, bottomBar: (@Composable () -> Unit)? = null) {
-    val all by Repository.docs.collectAsStateWithLifecycle()
+    val all = Repository.docs.collectAsStateWithLifecycle().value.filter { it.pages.isNotEmpty() }
     val settings by Settings.state.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(Filter.ALL) }
@@ -325,7 +325,7 @@ private val folderColors = listOf(Color(0xFFF2A93B), Color(0xFF7C5CFF), Color(0x
 @Composable
 fun FoldersScreen(nav: NavHostController, bottomBar: @Composable () -> Unit) {
     val folders by Repository.folders.collectAsStateWithLifecycle()
-    val all by Repository.docs.collectAsStateWithLifecycle()
+    val all = Repository.docs.collectAsStateWithLifecycle().value.filter { it.pages.isNotEmpty() }
     val docs = all.filter { it.deletedAt == null }
     var create by remember { mutableStateOf(false) }
     var remove by remember { mutableStateOf<String?>(null) }
@@ -387,7 +387,7 @@ fun FoldersScreen(nav: NavHostController, bottomBar: @Composable () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun BinScreen(bottomBar: @Composable () -> Unit) {
-    val all by Repository.docs.collectAsStateWithLifecycle()
+    val all = Repository.docs.collectAsStateWithLifecycle().value.filter { it.pages.isNotEmpty() }
     val binned = all.filter { it.deletedAt != null }.sortedBy { Repository.daysLeft(it) }
     var selected by remember { mutableStateOf(setOf<String>()) }
     var confirmEmpty by remember { mutableStateOf(false) }

@@ -81,7 +81,7 @@ fun AppNav(activity: MainActivity, incoming: MutableState<Uri?>) {
 fun MainTabs(nav: NavHostController) {
     var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
     val docs by Repository.docs.collectAsStateWithLifecycle()
-    val binCount = docs.count { it.deletedAt != null }
+    val binCount = docs.count { it.deletedAt != null && it.pages.isNotEmpty() }
     val bar: @Composable () -> Unit = {
         NavigationBar {
             Tab.entries.forEach { t ->
