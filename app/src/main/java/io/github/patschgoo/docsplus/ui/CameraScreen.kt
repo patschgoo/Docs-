@@ -60,6 +60,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -135,6 +136,9 @@ fun CameraScreen(nav: NavHostController, existingDocId: String?) {
     DisposableEffect(Unit) { onDispose { analysisExec.shutdown() } }
 
     val docs by Repository.docs.collectAsStateWithLifecycle()
+    // Leaving the camera without a single page: don't keep an empty scan.
+    val latestDocId by rememberUpdatedState(docId)
+    DisposableEffect(Unit) { onDispose { Repository.dropIfEmpty(latestDocId) } }
     val doc = docs.firstOrNull { it.id == docId }
     val startPages = remember { Repository.doc(existingDocId ?: "")?.pages?.size ?: 0 }
 

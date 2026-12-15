@@ -59,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -124,6 +125,8 @@ suspend fun reprocess(docId: String, pageId: String) {
 @Composable
 fun ReviewScreen(nav: NavHostController, docId: String, startPage: Int) {
     val docs by Repository.docs.collectAsStateWithLifecycle()
+    // Leaving the review after deleting every page: don't keep an empty scan.
+    DisposableEffect(docId) { onDispose { Repository.dropIfEmpty(docId) } }
     val doc = docs.firstOrNull { it.id == docId } ?: run { LaunchedEffect(Unit) { nav.popBackStack() }; return }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
