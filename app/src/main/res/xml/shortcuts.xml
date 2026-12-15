@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/sc_scan"
+        android:shortcutShortLabel="@string/shortcut_scan">
+        <intent
+            android:action="io.github.patschgoo.docsplus.SCAN"
+            android:targetPackage="io.github.patschgoo.docsplus"
+            android:targetClass="io.github.patschgoo.docsplus.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="text"
+        android:enabled="true"
+        android:icon="@drawable/sc_text"
+        android:shortcutShortLabel="@string/shortcut_text">
+        <intent
+            android:action="io.github.patschgoo.docsplus.TEXT"
+            android:targetPackage="io.github.patschgoo.docsplus"
+            android:targetClass="io.github.patschgoo.docsplus.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="last"
+        android:enabled="true"
+        android:icon="@drawable/sc_last"
+        android:shortcutShortLabel="@string/shortcut_last">
+        <intent
+            android:action="io.github.patschgoo.docsplus.LAST"
+            android:targetPackage="io.github.patschgoo.docsplus"
+            android:targetClass="io.github.patschgoo.docsplus.MainActivity" />
+    </shortcut>
+</shortcuts>

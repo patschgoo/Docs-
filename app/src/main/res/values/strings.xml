@@ -1,4 +1,14 @@
 <resources>
     <string name="app_name">Docs+</string>
     <string name="open_with">Open with Docs+</string>
+    <string name="widget_scan_label">Scan</string>
+    <string name="widget_scan_desc">1×1 Scan · 2×1 Scan and import · 3–4×1 Scan, text, import and last scan</string>
+    <string name="widget_text_label">Scan to text</string>
+    <string name="widget_text_desc">1×1 To text · 2×1 and wider Scan and text</string>
+    <string name="widget_recent_label">Recent scans</string>
+    <string name="widget_recent_desc">2×1 Last scan · 4×1 Last three · 2×2 Last four</string>
+    <string name="shortcut_scan">Scan</string>
+    <string name="shortcut_text">Scan to text</string>
+    <string name="shortcut_last">Last scan</string>
+    <string name="tile_scan">Scan</string>
 </resources>
