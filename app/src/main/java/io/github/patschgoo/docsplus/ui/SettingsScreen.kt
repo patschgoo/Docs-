@@ -46,6 +46,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material3.Icon
 import io.github.patschgoo.docsplus.data.ExportFormat
 import io.github.patschgoo.docsplus.data.PaperSize
 import io.github.patschgoo.docsplus.data.Preset
@@ -60,7 +65,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(bottomBar: @Composable () -> Unit) {
+fun SettingsScreen(nav: NavHostController, bottomBar: @Composable () -> Unit) {
     val s by Settings.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -126,6 +131,16 @@ fun SettingsScreen(bottomBar: @Composable () -> Unit) {
             ClickRow("Recycle bin", "Deletes items after ${Repository.BIN_DAYS} days") {}
 
             Group("About & updates")
+            // Help lives here (help mockup item 1 A).
+            Row(Modifier.fillMaxWidth().clickable { nav.navigate(Routes.HELP) }.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Help & tips", style = MaterialTheme.typography.bodyLarge)
+                    Text("Scanning, widgets, shortcuts and the Quick Settings tile", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             SwitchRow("Install updates automatically", "Checks twice a day on Wi-Fi and installs quietly", s.autoUpdate) { v ->
                 Settings.edit { it.copy(autoUpdate = v) }
                 AppUpdate.schedule(ctx, v)

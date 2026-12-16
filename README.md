@@ -202,6 +202,7 @@ Start a scan without opening the app first. To add a widget, hold an empty spot 
 - Widgets are purple and follow the app's theme
 - Hold the Docs+ icon for **Scan**, **Scan to text** and **Last scan**, or drag one onto your home screen
 - Quick Settings tile: swipe down twice, tap the pencil and drag **Scan** in. On the lock screen it asks you to unlock first
+- Or open **Settings › Help & tips › Widgets and shortcuts** and tap **Add**: Docs+ puts the widget or the tile in place for you (Android asks once to confirm; the tile button needs Android 13)
 
 </details>
 
@@ -236,6 +237,8 @@ Docs+ is only available here on GitHub, not on Google Play. The app updates itse
 2. Open it on your phone and allow the installation when Android asks.
 3. Allow the camera when Docs+ asks, and tap **Scan**.
 4. Optional: add a Docs+ widget or the Quick Settings tile to scan straight from your home screen.
+
+Stuck? **Settings › Help & tips** explains every part of the app, and can add the widgets and the Quick Settings tile for you.
 
 <details>
 <summary><b>Updating</b></summary>

@@ -43,6 +43,7 @@ object Routes {
     fun text(docId: String, page: Int = 0) = "text/$docId?page=$page"
     fun folder(name: String) = "folder/${Uri.encode(name)}"
     const val OPEN = "open"
+    const val HELP = "help"
 }
 
 @Composable
@@ -81,6 +82,7 @@ fun AppNav(activity: MainActivity, incoming: MutableState<Uri?>, shortcut: Mutab
             arguments = listOf(navArgument("page") { type = NavType.IntType; defaultValue = 0 })
         ) { TextScreen(nav, it.arguments!!.getString("doc")!!, it.arguments!!.getInt("page")) }
         composable("folder/{name}") { LibraryScreen(nav, folder = Uri.decode(it.arguments!!.getString("name")!!)) }
+        composable(Routes.HELP) { HelpScreen(nav) }
         composable(Routes.OPEN) {
             val u = uri
             if (u != null) OpenScreen(nav, u) { incoming.value = null }
@@ -118,7 +120,7 @@ fun MainTabs(nav: NavHostController) {
         Tab.LIBRARY -> LibraryScreen(nav, bottomBar = bar)
         Tab.FOLDERS -> FoldersScreen(nav, bottomBar = bar)
         Tab.BIN -> BinScreen(bottomBar = bar)
-        Tab.SETTINGS -> SettingsScreen(bottomBar = bar)
+        Tab.SETTINGS -> SettingsScreen(nav, bottomBar = bar)
     }
 }
 
