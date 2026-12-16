@@ -1,10 +1,22 @@
+<!-- Docs+ icon: a page inside scanner corners with a "+" badge. Content stays in the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
+    <!-- scanner corners -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M31,41v-6a4,4 0,0 1,4 -4h6M67,31h6a4,4 0,0 1,4 4v6M77,67v6a4,4 0,0 1,-4 4h-6M41,77h-6a4,4 0,0 1,-4 -4v-6" />
+    <!-- page with folded corner -->
     <path android:fillColor="#FFFFFF"
-        android:pathData="M38,30h22l12,12v36a2,2 0,0 1,-2 2H38a2,2 0,0 1,-2 -2V32a2,2 0,0 1,2 -2z"/>
-    <path android:fillColor="#D0BCFF" android:pathData="M60,30v12h12z"/>
-    <path android:fillColor="#6750A4" android:pathData="M42,50h20v3H42zM42,57h20v3H42zM42,64h13v3H42z"/>
-    <path android:fillColor="#EADDFF"
-        android:pathData="M70,62h4v8h8v4h-8v8h-4v-8h-8v-4h8z"/>
+        android:pathData="M43,38h17l7,7v24a2,2 0,0 1,-2 2H43a2,2 0,0 1,-2 -2V40a2,2 0,0 1,2 -2z" />
+    <path android:fillColor="#D0BCFF"
+        android:pathData="M60,38l7,7h-5a2,2 0,0 1,-2 -2z" />
+    <!-- text lines -->
+    <path android:fillColor="#6750A4"
+        android:pathData="M46.5,48h12a1.5,1.5 0,0 1,0 3h-12a1.5,1.5 0,0 1,0 -3zM46.5,55h8a1.5,1.5 0,0 1,0 3h-8a1.5,1.5 0,0 1,0 -3zM46.5,62h5a1.5,1.5 0,0 1,0 3h-5a1.5,1.5 0,0 1,0 -3z" />
+    <!-- "+" badge -->
+    <path android:fillColor="#EADDFF" android:strokeColor="#4F378B" android:strokeWidth="2.5"
+        android:pathData="M56,66a8,8 0,1 0,16 0a8,8 0,1 0,-16 0z" />
+    <path android:fillColor="#4F378B"
+        android:pathData="M62.7,61.5h2.6v3.2h3.2v2.6h-3.2v3.2h-2.6v-3.2h-3.2v-2.6h3.2z" />
 </vector>
