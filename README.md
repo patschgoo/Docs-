@@ -2,7 +2,7 @@
   <img src="docs/store/feature-graphic.png" alt="Docs+: paper in, clean PDF out" width="820">
 </p>
 
-<h1 align="center">Docs+</h1>
+<h1 align="center"><img src="docs/store/icon.png" alt="" width="64" align="center">&nbsp; Docs+</h1>
 
 <p align="center">
   <b>Paper in, clean PDF out.</b><br>
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <sub>Android 8.0 and newer &nbsp;·&nbsp; PDF, Word, JPG, PNG and text &nbsp;·&nbsp; Text recognition on the phone &nbsp;·&nbsp; Light, dark and total black &nbsp;·&nbsp; No account, no ads</sub>
+  <sub>Android 8.0 and newer &nbsp;·&nbsp; PDF, Word, JPG, PNG and text &nbsp;·&nbsp; Text recognition on the phone &nbsp;·&nbsp; Home screen widgets &nbsp;·&nbsp; Light, dark and total black &nbsp;·&nbsp; No account, no ads</sub>
 </p>
 
 <br>
@@ -46,7 +46,11 @@ It replaces the flatbed scanner and the blurry phone photo. Hold your phone over
     <td width="50%" valign="top"><a href="#user-content-library"><b>🗑️ A safety net</b></a><br><sub>Deleted scans wait 30 days in the bin.</sub></td>
   </tr>
   <tr>
+    <td width="50%" valign="top"><a href="#user-content-home"><b>🏠 From the home screen</b></a><br><sub>Three widgets, icon shortcuts and a Quick Settings tile.</sub></td>
     <td width="50%" valign="top"><a href="#user-content-look"><b>🎨 Yours</b></a><br><sub>Light, Dark, Total black for OLED, or follow the phone.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="#user-content-look"><b>🔄 Always current</b></a><br><sub>New versions install themselves, quietly.</sub></td>
     <td width="50%" valign="top"><a href="#your-scans-stay-yours"><b>🔒 Private</b></a><br><sub>Scans stay on your phone. No sign-up, no cloud.</sub></td>
   </tr>
 </table>
@@ -80,14 +84,15 @@ Tap a topic to open it. The tiles above jump to their topic.
 
 Point the camera at a page. Docs+ outlines it live and takes the photo by itself once the page has been steady for a moment.
 
-- Live page detection with an outline over the camera picture
-- Auto-capture when the page is steady, or a manual shutter (switch with the Auto / Manual pill)
+- Live page detection with an outline over the camera picture; the outline you see is the one that gets cut out
+- Auto-capture once the page has been steady for about a second, or a manual shutter (switch with the Auto / Manual pill)
 - Batch scanning: keep shooting, every page lands in the strip at the bottom
 - Modes for Document, Book, ID card and Whiteboard
 - Import photos from the gallery instead of the camera
 - Adjust corners and edges by hand, with a magnifier under your finger
 - Snap to edges, use the whole photo, or detect the page again
 - Rotate pages, add more pages to a scan later, and reorder them in Grid, Strip or List view
+- Leave the camera without taking a picture and nothing is saved: no empty scans in your library
 
 </details>
 
@@ -179,6 +184,29 @@ All your scans in one place, and nothing gone for good by accident.
 </details>
 
 <details>
+<summary><b>🏠&nbsp; Home screen widgets, shortcuts and tile</b></summary>
+<a name="home"></a>
+<br>
+
+<p align="center"><img src="docs/store/topic-widgets.png" alt="" width="760"></p>
+
+Start a scan without opening the app first. To add a widget, hold an empty spot on your home screen, tap **Widgets** and find Docs+. Drag a widget's edges and it shows more.
+
+| Widget | Small | Wider | Biggest |
+|---|---|---|---|
+| **Scan** | 1×1: one Scan button | 2×1: Scan and Import | 3×1 to 4×1: Scan, Text, Import and Last scan |
+| **Scan to text** | 1×1: straight to text | 2×1 and wider: Scan and Text | |
+| **Recent scans** | 2×1: last scan with Share and Copy text | 4×1: last three scans | 2×2: last four scans |
+
+- The widget picker shows a real preview of each widget
+- Widgets are purple and follow the app's theme
+- Hold the Docs+ icon for **Scan**, **Scan to text** and **Last scan**, or drag one onto your home screen
+- Quick Settings tile: swipe down twice, tap the pencil and drag **Scan** in. On the lock screen it asks you to unlock first
+- Or open **Settings › Help & tips › Widgets and shortcuts** and tap **Add**: Docs+ puts the widget or the tile in place for you (Android asks once to confirm; the tile button needs Android 13)
+
+</details>
+
+<details>
 <summary><b>🎨&nbsp; Look and updates</b></summary>
 <a name="look"></a>
 <br>
@@ -208,6 +236,9 @@ Docs+ is only available here on GitHub, not on Google Play. The app updates itse
 1. Download the newest APK from the [latest release](../../releases/latest).
 2. Open it on your phone and allow the installation when Android asks.
 3. Allow the camera when Docs+ asks, and tap **Scan**.
+4. Optional: add a Docs+ widget or the Quick Settings tile to scan straight from your home screen.
+
+Stuck? **Settings › Help & tips** explains every part of the app, and can add the widgets and the Quick Settings tile for you.
 
 <details>
 <summary><b>Updating</b></summary>
@@ -229,7 +260,8 @@ Docs+ checks for a new version twice a day on Wi-Fi and installs it by itself, w
 - `app/`: Kotlin and Jetpack Compose, CameraX, OpenCV for page detection and clean-up, ML Kit for text recognition.
 - GitHub Actions builds the APK on every push; only `main` publishes a release (`v1.0.<number of commits>`).
 - Releases are signed with `app/debug.keystore` unless the `DOCSPLUS_KEYSTORE_B64`, `DOCSPLUS_KEYSTORE_PASSWORD`, `DOCSPLUS_KEY_ALIAS` and `DOCSPLUS_KEY_PASSWORD` secrets are set. Changing the key later means reinstalling the app once.
-- `docs/store/`: the banner, screen pictures and tour shown above.
+- `app/src/main/java/.../widget/`: the Glance widgets, icon shortcuts and the Quick Settings tile.
+- `docs/store/`: the icon, banner, screen pictures and tour shown above.
 
 </details>
 
