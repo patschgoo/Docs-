@@ -258,6 +258,7 @@ Docs+ checks for a new version twice a day on Wi-Fi and installs it by itself, w
 
 - Needs JDK 17 and the Android SDK (compileSdk 35).
 - `app/`: Kotlin and Jetpack Compose, CameraX, OpenCV for page detection and clean-up, ML Kit for text recognition.
+- `tools/opencv/`: builds a small OpenCV with only the functions Docs+ calls (`build.sh`; needs `ANDROID_HOME`, cmake, ninja, python3 and git). Without it the app uses the full OpenCV and the APK is about 7 MB larger. `check.py <apk>` checks that no function is missing. After using a new OpenCV function, run `check.py <apk> --write`, then `build.sh`, then build again.
 - GitHub Actions builds the APK on every push; only `main` publishes a release (`v1.0.<number of commits>`).
 - Releases are signed with `app/debug.keystore` unless the `DOCSPLUS_KEYSTORE_B64`, `DOCSPLUS_KEYSTORE_PASSWORD`, `DOCSPLUS_KEY_ALIAS` and `DOCSPLUS_KEY_PASSWORD` secrets are set. Changing the key later means reinstalling the app once.
 - `app/src/main/java/.../widget/`: the Glance widgets, icon shortcuts and the Quick Settings tile.
