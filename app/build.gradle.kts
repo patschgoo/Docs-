@@ -67,9 +67,14 @@ android {
         buildConfig = true
     }
     packaging {
-        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "**/*.kotlin_builtins", "**/*.kotlin_module", "META-INF/*.version", "META-INF/**/*.version", "DebugProbesKt.bin", "kotlin-tooling-metadata.json")
         // Compress native libraries in the APK (they get unpacked on install).
         jniLibs.useLegacyPackaging = true
+        // The small OpenCV from tools/opencv/build.sh replaces the full one and needs no separate C++ library.
+        if (file("src/main/jniLibs/arm64-v8a/libopencv_java4.so").exists()) {
+            jniLibs.pickFirsts += "**/libopencv_java4.so"
+            jniLibs.excludes += "**/libc++_shared.so"
+        }
     }
 }
 
